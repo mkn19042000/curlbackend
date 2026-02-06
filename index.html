@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Razorpay Sample Payment</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <h2>Razorpay Payment Demo</h2>
+
+    <!-- Hidden form to capture payment info -->
+    <form id="razorpayForm" action="charge.html" method="POST">
+        <input type="hidden" id="razorpay_payment_id" name="razorpay_payment_id">
+        <input type="hidden" id="razorpay_order_id" name="razorpay_order_id">
+        <input type="hidden" id="razorpay_signature" name="razorpay_signature">
+    </form>
+
+    <button id="rzp-button1">Pay with Razorpay</button>
+
+    <script>
+        // Replace this with the order ID from your backend
+        var orderId = "order_ABC123XYZ";
+
+        var options = {
+            "key": "YOUR_KEY_ID", // Replace with your Razorpay Key ID
+            "amount": 50000, // Amount in paise (50000 = ₹500)
+            "currency": "INR",
+            "name": "Acme Corp",
+            "description": "Buy Green Tea",
+            "order_id": orderId,
+            "image": "https://example.com/your_logo.png",
+            "prefill": {
+                "name": "John Doe",
+                "email": "john@example.com",
+                "contact": "9999999999"
+            },
+            "notes": {
+                "address": "Hello World"
+            },
+            "theme": {
+                "color": "#3399cc",
+                "image_padding": false
+            },
+            "handler": function (response) {
+                // Fill hidden form and submit
+                document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+                document.getElementById('razorpay_order_id').value = orderId;
+                document.getElementById('razorpay_signature').value = response.razorpay_signature;
+                document.getElementById('razorpayForm').submit();
+            },
+            "modal": {
+                "ondismiss": function () {
+                    console.log("Checkout closed");
+                },
+                "escape": true,
+                "backdropclose": false
+            }
+        };
+
+        var rzp = new Razorpay(options);
+        document.getElementById('rzp-button1').onclick = function(e) {
+            rzp.open();
+            e.preventDefault();
+        };
+    </script>
+</body>
+</html>
